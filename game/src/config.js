@@ -32,7 +32,11 @@ export const PLAYER = {
   staminaFloor: 12, // below this, sprinting is refused until it recovers past it
   kickCooldown: 0.3, // seconds after kicking before the kicker may own the ball again
   trapRadius: 24, // how close a slow ball must be to be trapped (owned)
-  tackleRadius: 26, // how close a defender must be to try a tackle
+  // A tackle needs the defender to be this close to the carrier. It must
+  // exceed the separation floor (two players are never closer than
+  // radius*2-2 = 30), or no tackle can ever trigger — 26 was below that
+  // floor, so tackling was dead code and carriers dribbled unopposed.
+  tackleRadius: 36,
 };
 
 export const BALL = {
@@ -50,6 +54,15 @@ export const BALL = {
 
 /** How long the GOAL! banner stays up before the kickoff restart. */
 export const GOAL_BANNER_SECONDS = 2.6;
+
+/** Goalkeeper rush-out tuning (see ai.js): the keeper leaves the line only
+ * for a slow loose ball it can actually collect. A shot or hard pass
+ * (500-800) must be met from the line — charging at it strands the keeper
+ * off its line while the rebound is shot straight back in, which was the
+ * main source of the 12-goals-a-match scorelines. */
+export const GK = {
+  rushMaxSpeed: 300,
+};
 
 export const TEAMS = [
   { name: 'Frietz Blues', short: 'FRZ', colour: '#2f7de1', dark: '#1d5cb0', attack: 1 },

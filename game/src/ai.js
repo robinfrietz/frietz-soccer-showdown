@@ -2,7 +2,7 @@
 // formation and supporting, opponents pressing and tackling, goalkeepers guarding
 // their line — plus the autopilot that plays both sides in screenshot mode.
 
-import { BALL, CENTRE, FORMATION, PITCH, PLAYER } from './config.js';
+import { BALL, CENTRE, FORMATION, GK, PITCH, PLAYER } from './config.js';
 
 function dist(ax, ay, bx, by) {
   return Math.hypot(ax - bx, ay - by);
@@ -91,11 +91,13 @@ export function decidePlayer(state, player, indexInRole, random) {
       out.shootTarget = { x: far.x - (player.team === 0 ? 420 : -420), y: CENTRE.y };
       return out;
     }
-    // Stay on the line, shuffle with the ball, and rush out only for a close ball.
+    // Stay on the line, shuffle with the ball, and rush out only for a close,
+    // SLOW ball: a shot or hard pass is met from the line, not chased.
     const guardX = own.x + (player.team === 0 ? 42 : -42);
     let tx = guardX;
     let ty = CENTRE.y + (ball.y - CENTRE.y) * 0.55;
-    if (ball.owner === -1 && ballD < 170 && Math.abs(ball.x - own.x) < 260) {
+    const ballSpeed = Math.hypot(ball.vx, ball.vy);
+    if (ball.owner === -1 && ballD < 170 && Math.abs(ball.x - own.x) < 260 && ballSpeed < GK.rushMaxSpeed) {
       tx = ball.x;
       ty = ball.y;
       out.sprint = true;
